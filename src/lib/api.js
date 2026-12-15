@@ -22,7 +22,16 @@ export async function api(path, { method = 'GET', body, form } = {}) {
   }
   const ct = res.headers.get('content-type') || '';
   const data = ct.includes('application/json') ? await res.json().catch(() => ({})) : await res.text();
-  if (!res.ok) throw new ApiError((data && data.error) || 'Something went wrong', res.status, data?.fields);
+  if (!res.ok) {
+    const message = data?.error || (
+      res.status === 429
+        ? 'Too many requests. Please wait and try again.'
+        : res.status === 503
+          ? 'The service is temporarily unavailable. Please try again shortly.'
+          : 'Something went wrong. Please try again.'
+    );
+    throw new ApiError(message, res.status, data?.fields);
+  }
   // A 200 that is not JSON means the API is not reachable (e.g. the SPA fallback answered). Never hand HTML to callers.
   if (!ct.includes('application/json')) throw new ApiError('Server unavailable. Please try again.', 503);
   return data;
