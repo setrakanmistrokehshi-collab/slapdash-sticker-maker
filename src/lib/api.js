@@ -1,4 +1,6 @@
 // Same-origin fetch wrapper. Auth is an httpOnly cookie, so no token ever touches JavaScript.
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 export class ApiError extends Error {
   constructor(message, status, fields) {
     super(message);
@@ -8,7 +10,7 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = 'GET', body, form } = {}) {
-  const opts = { method, credentials: 'same-origin', headers: {} };
+  const opts = { method, credentials: 'include', headers: {} };
   if (form) opts.body = form;
   else if (body !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
@@ -16,7 +18,7 @@ export async function api(path, { method = 'GET', body, form } = {}) {
   }
   let res;
   try {
-    res = await fetch(`/api${path}`, opts);
+    res = await fetch(`${API_URL}/api${path}`, opts);
   } catch {
     throw new ApiError('Network error. Check your connection.', 0);
   }
