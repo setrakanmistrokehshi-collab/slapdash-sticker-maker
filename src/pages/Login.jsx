@@ -22,9 +22,13 @@ export default function Login({ mode }) {
     if (isReg && !/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(f.password)) return setErr('Password needs 8+ characters with a letter and a number.');
     setBusy(true);
     try {
-      if (isReg) await register(f.name, f.email, f.password);
-      else await login(f.email, f.password);
-      nav(safeNext(sp.get('next')), { replace: true });
+      if (isReg) {
+        await register(f.name, f.email, f.password);
+        nav('/login', { replace: true });
+      } else {
+        await login(f.email, f.password);
+        nav(safeNext(sp.get('next')), { replace: true });
+      }
     } catch (e2) {
       setErr(e2.message);
     } finally {
