@@ -1,5 +1,7 @@
 // Same-origin fetch wrapper. Auth is an httpOnly cookie, so no token ever touches JavaScript.
-const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const API_URL = import.meta.env.VITE_API_PROXY === 'true'
+  ? ''
+  : (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(message, status, fields) {
