@@ -18,7 +18,7 @@ export async function api(path, { method = 'GET', body, form } = {}) {
   }
   let res;
   try {
-    res = await fetch(`${API_URL}/api${path}`, opts);
+    res = await fetch(`${API_URL}/api/v1${path}`, opts);
   } catch {
     throw new ApiError('Network error. Check your connection.', 0);
   }
