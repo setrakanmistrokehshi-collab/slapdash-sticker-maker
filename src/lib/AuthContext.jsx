@@ -33,6 +33,7 @@ export function AuthProvider({ children }) {
       isAdmin: !!user?.isAdmin,
       refresh,
       login: async (email, password) => setUser((await api('/auth/login', { method: 'POST', body: { email, password } })).user),
+      adminLogin: async (email, password) => setUser((await api('/auth/admin-login', { method: 'POST', body: { email, password } })).user),
       register: async (name, email, password) => setUser((await api('/auth/register', { method: 'POST', body: { name, email, password } })).user),
       logout: async () => {
         await api('/auth/logout', { method: 'POST' }).catch(() => {});

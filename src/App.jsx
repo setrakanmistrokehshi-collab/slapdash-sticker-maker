@@ -9,6 +9,7 @@ import { useAuth } from './lib/AuthContext.jsx';
 import { useSettings } from './lib/SettingsContext.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
+import AdminLogin from './pages/AdminLogin.jsx';
 import Templates from './pages/Templates.jsx';
 import Library from './pages/Library.jsx';
 import { BillingSuccess, BillingCancel } from './pages/Billing.jsx';
@@ -43,6 +44,7 @@ export default function App() {
     <GoProProvider>
       <Suspense fallback={<Spinner />}>
         <Routes>
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
             <Route index element={<Overview />} />
             <Route path="users" element={<Users />} />

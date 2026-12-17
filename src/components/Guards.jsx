@@ -23,7 +23,7 @@ export function RequireAuth({ children }) {
 export function RequireAdmin({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <Spinner />;
-  if (!user?.isAdmin) return <Navigate to="/" replace state={{ forbidden: true }} />;
+  if (!user?.isAdmin) return <Navigate to="/admin/login" replace />;
   return children;
 }
 
