@@ -5,6 +5,7 @@ import { AdSlot } from '../components/Guards.jsx';
 import { useGoPro } from '../components/GoProModal.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { useSettings } from '../lib/SettingsContext.jsx';
+import { useToast } from '../lib/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { addLocal } from '../lib/library.js';
 import { STARTERS } from '../lib/starters.js';
@@ -21,6 +22,7 @@ function Seg({ children, on, ...p }) {
 export default function Editor() {
   const { isPro } = useAuth();
   const { watermarkEnabled, adsEnabled, proPriceDisplay } = useSettings();
+  const { showSuccess } = useToast();
   const goPro = useGoPro();
   const [sp] = useSearchParams();
   const lim = limits(isPro);
@@ -286,6 +288,7 @@ export default function Editor() {
         type = s.mode === 'meme' ? 'meme' : 'sticker';
       }
       await saveBlob(blob, name);
+      showSuccess(`${name} saved.`);
       if (kind === 'gif' ? blob.size <= GIF_WARN_BYTES : kind !== 'video') note(`Saved ${name}`, 'ok');
       record(type, blob);
     } catch (e) {

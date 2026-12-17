@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
 import { useFetch, Err, Panel, Table, Td } from './ui.jsx';
+import { useToast } from '../../lib/ToastContext.jsx';
 
 const EMPTY = { id: '', name: '', type: 'meme', category: 'General', isTrending: false, file: null };
 
 export default function AdminTemplates() {
   const { data, error, loading, reload } = useFetch('/admin/templates');
+  const { showSuccess } = useToast();
   const [f, setF] = useState(EMPTY);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,6 +29,7 @@ export default function AdminTemplates() {
       setF(EMPTY);
       e.target.reset();
       reload();
+      showSuccess(f.id ? 'Template updated.' : 'Template added.');
     } catch (e2) {
       setErr(e2.message);
     } finally {
@@ -42,6 +45,7 @@ export default function AdminTemplates() {
     try {
       await api(`/admin/templates/${t.id}`, { method: 'PUT', form });
       reload();
+      showSuccess(t.isTrending ? 'Template removed from trending.' : 'Template marked as trending.');
     } catch (e2) {
       setErr(e2.message);
     }
@@ -51,6 +55,7 @@ export default function AdminTemplates() {
     try {
       await api(`/admin/templates/${t.id}`, { method: 'DELETE' });
       reload();
+      showSuccess('Template deleted.');
     } catch (e2) {
       setErr(e2.message);
     }

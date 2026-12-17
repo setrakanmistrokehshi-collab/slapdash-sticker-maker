@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Character } from '../components/Characters.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
+import { useToast } from '../lib/ToastContext.jsx';
 
 export default function AdminLogin() {
   const { adminLogin, isAdmin, loading } = useAuth();
+  const { showSuccess } = useToast();
   const nav = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +24,7 @@ export default function AdminLogin() {
     setBusy(true);
     try {
       await adminLogin(email, password);
+      showSuccess('Admin login successful.');
       nav('/admin', { replace: true });
     } catch (e2) {
       setError(e2.message);

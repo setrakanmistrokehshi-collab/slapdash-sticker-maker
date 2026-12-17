@@ -7,6 +7,7 @@ import { RequireAdmin, RequireAuth, Spinner } from './components/Guards.jsx';
 import { Character } from './components/Characters.jsx';
 import { useAuth } from './lib/AuthContext.jsx';
 import { useSettings } from './lib/SettingsContext.jsx';
+import { ToastProvider } from './lib/ToastContext.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import AdminLogin from './pages/AdminLogin.jsx';
@@ -41,8 +42,9 @@ export default function App() {
   if (maintenanceMode && !isAdmin && !exempt) return <Maintenance />;
 
   return (
-    <GoProProvider>
-      <Suspense fallback={<Spinner />}>
+    <ToastProvider>
+      <GoProProvider>
+        <Suspense fallback={<Spinner />}>
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
@@ -77,7 +79,8 @@ export default function App() {
             }
           />
         </Routes>
-      </Suspense>
-    </GoProProvider>
+        </Suspense>
+      </GoProProvider>
+    </ToastProvider>
   );
 }

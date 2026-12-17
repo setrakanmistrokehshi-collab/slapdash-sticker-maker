@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Character } from '../components/Characters.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
+import { useToast } from '../lib/ToastContext.jsx';
 
 // Only allow same-site relative redirects (prevents open redirects).
 const safeNext = (n) => (typeof n === 'string' && /^\/(?![/\\])[A-Za-z0-9/_\-?=&.]*$/.test(n) ? n : '/');
@@ -9,6 +10,7 @@ const safeNext = (n) => (typeof n === 'string' && /^\/(?![/\\])[A-Za-z0-9/_\-?=&
 export default function Login({ mode }) {
   const isReg = mode === 'register';
   const { login, register } = useAuth();
+  const { showSuccess } = useToast();
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const [f, setF] = useState({ name: '', email: '', password: '' });
@@ -24,9 +26,11 @@ export default function Login({ mode }) {
     try {
       if (isReg) {
         await register(f.name, f.email, f.password);
+        showSuccess('Account created. Please log in.');
         nav('/login', { replace: true });
       } else {
         await login(f.email, f.password);
+        showSuccess('Logged in successfully.');
         nav(safeNext(sp.get('next')), { replace: true });
       }
     } catch (e2) {

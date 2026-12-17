@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { Logo } from './Characters.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { useGoPro } from './GoProModal.jsx';
+import { useToast } from '../lib/ToastContext.jsx';
 
 const LINKS = [
   ['Sticker', '/editor?mode=sticker'],
@@ -15,6 +16,7 @@ const LINKS = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { user, isPro, isAdmin, logout } = useAuth();
+  const { showSuccess } = useToast();
   const goPro = useGoPro();
   const link = 'min-h-[44px] inline-flex items-center px-3 rounded-full hover:bg-yellow';
 
@@ -32,7 +34,7 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-2">
           {isAdmin && <Link to="/admin" className={link}>Admin</Link>}
           {user ? (
-            <button className={link} onClick={logout}>Log out</button>
+            <button className={link} onClick={async () => { await logout(); showSuccess('Logged out successfully.'); }}>Log out</button>
           ) : (
             <Link to="/login" className={link}>Log in</Link>
           )}
@@ -52,7 +54,7 @@ export default function Navbar() {
           ))}
           {isAdmin && <Link to="/admin" className={link} onClick={() => setOpen(false)}>Admin</Link>}
           {user ? (
-            <button className={`${link} justify-start`} onClick={() => { setOpen(false); logout(); }}>Log out</button>
+            <button className={`${link} justify-start`} onClick={async () => { setOpen(false); await logout(); showSuccess('Logged out successfully.'); }}>Log out</button>
           ) : (
             <Link to="/login" className={link} onClick={() => setOpen(false)}>Log in</Link>
           )}

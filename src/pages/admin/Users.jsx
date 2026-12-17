@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { api, fmtDate, money } from '../../lib/api.js';
 import { useAuth } from '../../lib/AuthContext.jsx';
 import { useFetch, Pager, Table, Td, Err, Panel } from './ui.jsx';
+import { useToast } from '../../lib/ToastContext.jsx';
 
 const FILTERS = ['all', 'free', 'pro', 'admin', 'banned'];
 
 export default function Users() {
   const { user: me } = useAuth();
+  const { showSuccess } = useToast();
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');
@@ -23,6 +25,7 @@ export default function Users() {
       await fn();
       reload();
       if (detail) setDetail(null);
+      showSuccess('User updated.');
     } catch (e) {
       setErr(e.message);
     }

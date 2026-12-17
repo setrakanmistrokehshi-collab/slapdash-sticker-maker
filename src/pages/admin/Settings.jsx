@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import { useFetch, Err, Panel } from './ui.jsx';
+import { useToast } from '../../lib/ToastContext.jsx';
 
 export default function Settings() {
   const { data, error } = useFetch('/admin/settings');
+  const { showSuccess } = useToast();
   const [s, setS] = useState(null);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
@@ -20,6 +22,7 @@ export default function Settings() {
       const r = await api('/admin/settings', { method: 'PUT', body: { maintenanceMode: next.maintenanceMode, adsEnabled: next.adsEnabled, watermarkEnabled: next.watermarkEnabled, proPriceDisplay: next.proPriceDisplay } });
       setS(r);
       setMsg('Saved');
+      showSuccess('Settings saved.');
     } catch (e) {
       setErr(e.message);
     }

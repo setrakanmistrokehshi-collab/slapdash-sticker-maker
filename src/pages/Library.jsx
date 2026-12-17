@@ -7,11 +7,13 @@ import { useSettings } from '../lib/SettingsContext.jsx';
 import { api, fmtDate } from '../lib/api.js';
 import { readLocal, removeLocal } from '../lib/library.js';
 import { useGoPro } from '../components/GoProModal.jsx';
+import { useToast } from '../lib/ToastContext.jsx';
 
 export default function Library() {
   const { user, isPro } = useAuth();
   const { adsEnabled } = useSettings();
   const goPro = useGoPro();
+  const { showSuccess } = useToast();
   const [local, setLocal] = useState(readLocal());
   const [cloud, setCloud] = useState([]);
   const [err, setErr] = useState('');
@@ -26,6 +28,7 @@ export default function Library() {
     try {
       await api(`/creations/${id}`, { method: 'DELETE' });
       setCloud((c) => c.filter((i) => i.id !== id));
+      showSuccess('Creation deleted.');
     } catch (e) {
       setErr(e.message);
     }
@@ -58,7 +61,7 @@ export default function Library() {
               </div>
               <figcaption className="p-3 flex items-center justify-between gap-2">
                 <span className="min-w-0"><span className="chip bg-yellow !min-h-[26px] capitalize">{i.type}</span><span className="block text-xs text-gray-600 mt-1">{fmtDate(i.createdAt)}</span></span>
-                <button className="chip bg-white min-h-[44px]" onClick={() => (i.cloud ? delCloud(i.id) : (removeLocal(i.id), setLocal(readLocal())))} aria-label="Delete creation">Delete</button>
+                <button className="chip bg-white min-h-[44px]" onClick={() => (i.cloud ? delCloud(i.id) : (removeLocal(i.id), setLocal(readLocal()), showSuccess('Creation deleted.')))} aria-label="Delete creation">Delete</button>
               </figcaption>
             </figure>
           ))}

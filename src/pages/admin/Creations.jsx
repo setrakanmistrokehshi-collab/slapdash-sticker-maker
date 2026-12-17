@@ -1,19 +1,22 @@
 import { useState } from 'react';
 import { api, fmtBytes, fmtTime } from '../../lib/api.js';
+import { useToast } from '../../lib/ToastContext.jsx';
 import { useFetch, Kpi, Pager, Table, Td, Err } from './ui.jsx';
 
 export default function Creations() {
+  const { showSuccess } = useToast();
   const [type, setType] = useState('all');
   const [flagged, setFlagged] = useState(false);
   const [page, setPage] = useState(1);
   const [err, setErr] = useState('');
   const { data, error, loading, reload } = useFetch(`/admin/creations?type=${type}&flagged=${flagged}&page=${page}`);
 
-  async function run(fn) {
+  async function run(fn, message) {
     setErr('');
     try {
       await fn();
       reload();
+      showSuccess(message);
     } catch (e) {
       setErr(e.message);
     }
@@ -43,8 +46,8 @@ export default function Creations() {
               <Td>
                 <div className="flex flex-wrap gap-1">
                   {c.imageUrl && <a className="chip bg-white min-h-[36px]" href={c.imageUrl} target="_blank" rel="noopener noreferrer">View</a>}
-                  <button className="chip bg-white min-h-[36px]" onClick={() => run(() => api(`/admin/creations/${c.id}/flag`, { method: 'PATCH' }))}>{c.flagged ? 'Unflag' : 'Flag'}</button>
-                  <button className="chip bg-pink min-h-[36px]" onClick={() => window.confirm('Delete this creation?') && run(() => api(`/admin/creations/${c.id}`, { method: 'DELETE' }))}>Delete</button>
+                  <button className="chip bg-white min-h-[36px]" onClick={() => run(() => api(`/admin/creations/${c.id}/flag`, { method: 'PATCH' }), c.flagged ? 'Creation unflagged.' : 'Creation flagged.')}>{c.flagged ? 'Unflag' : 'Flag'}</button>
+                  <button className="chip bg-pink min-h-[36px]" onClick={() => window.confirm('Delete this creation?') && run(() => api(`/admin/creations/${c.id}`, { method: 'DELETE' }), 'Creation deleted.')}>Delete</button>
                 </div>
               </Td>
             </tr>
