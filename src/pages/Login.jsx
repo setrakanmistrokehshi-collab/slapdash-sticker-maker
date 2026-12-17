@@ -14,6 +14,7 @@ export default function Login({ mode }) {
   const [f, setF] = useState({ name: '', email: '', password: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
@@ -48,7 +49,18 @@ export default function Login({ mode }) {
           <div><label className="label" htmlFor="email">Email</label><input id="email" type="email" className="input" autoComplete="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
           <div>
             <label className="label" htmlFor="pw">Password</label>
-            <input id="pw" type="password" className="input" autoComplete={isReg ? 'new-password' : 'current-password'} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+            <div className="relative">
+              <input id="pw" type={showPassword ? 'text' : 'password'} className="input pr-20" autoComplete={isReg ? 'new-password' : 'current-password'} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm underline"
+                aria-controls="pw"
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
             {isReg && <p className="text-xs mt-1 text-gray-700">At least 8 characters, with a letter and a number.</p>}
           </div>
           {err && <p role="alert" className="text-red-700">{err}</p>}
